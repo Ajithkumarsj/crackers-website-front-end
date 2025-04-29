@@ -1,13 +1,22 @@
-import AppRoutes from './routes/app-routes'
+import React from 'react';
+import { BrowserRouter as Router } from 'react-router-dom';
+import { AuthProvider } from './features/auth/contexts/auth-adminlogin-context';
+import { UserAuthProvider } from './features/auth/contexts/user-context'
+
+import AppRoutes from './routes/app-routes';
+import './index.css';
 
 function App() {
-	return (
-		<>
-			<h1 className="font-bold text-2xl text-slate-800">Hello, Team</h1>
+  return (
+    <Router>
+      <AuthProvider>
+        <UserAuthProvider>
+          <AppRoutes />
+        </UserAuthProvider>
+      </AuthProvider>
 
-			<AppRoutes />
-		</>
-	)
+    </Router>
+  );
 }
 
-export default App
+export default App;
