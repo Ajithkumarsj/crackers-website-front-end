@@ -15,8 +15,17 @@ export default function ProductForm() {
     products,
     categories,
   } = useProduct();
+  
   const [isImage1Uploading, setIsImage1Uploading] = useState(false);
   const [isImage1Uploaded, setIsImage1Uploaded] = useState(false);
+  const [isImage2Uploading, setIsImage2Uploading] = useState(false);
+  const [isImage2Uploaded, setIsImage2Uploaded] = useState(false);
+  const [isImage3Uploading, setIsImage3Uploading] = useState(false);
+  const [isImage3Uploaded, setIsImage3Uploaded] = useState(false);
+  const [isImage4Uploading, setIsImage4Uploading] = useState(false);
+  const [isImage4Uploaded, setIsImage4Uploaded] = useState(false); 
+  const [isVideoUploading, setIsVideoUploading] = useState(false); 
+  const [isVideoUploaded, setIsVideoUploaded] = useState(false);
   const [productName, setProductName] = useState("");
   const [category, setCategory] = useState("");
   const [type, setType] = useState("");
@@ -41,6 +50,10 @@ export default function ProductForm() {
     category: "",
     type: "",
     image1: "",
+    image2: "",
+    image3:"",
+    image4:"",
+    video:"",
     count: "",
     stock: "",
     actualPrice: "",
@@ -162,6 +175,18 @@ export default function ProductForm() {
       errors.image1 = "Please upload the selected image before submitting.";
     }
     
+if (image2 && !isImage2Uploaded) {
+  errors.image2 = "Please upload the selected image 2 before submitting.";
+}
+if (image3 && !isImage3Uploaded) {
+  errors.image3 = "Please upload the selected image 3 before submitting.";
+}
+if (image4 && !isImage4Uploaded) {
+  errors.image4 = "Please upload the selected image 4 before submitting.";
+}
+if (video && !isVideoUploaded){
+  errors.video =  "Please upload the selected video before submitting.";
+}
     
   
     if (!count || parseInt(count) <= 0) errors.count = "Count must be a positive number.";
@@ -239,6 +264,9 @@ export default function ProductForm() {
     setImage(file);
     setImageUrl(URL.createObjectURL(file));
     setIsImage1Uploaded(false);
+    setIsImage2Uploaded(false);
+    setIsImage3Uploaded(false);
+    setIsImage4Uploaded(false);
   };
   
 
@@ -259,21 +287,103 @@ export default function ProductForm() {
     setIsImage1Uploading(false);
   };
   
-  
-
-  const handleVideoUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const fileSizeMB = file.size / (1024 * 1024);
-
-    if (fileSizeMB < 1 || fileSizeMB > 10) {
-      Swal.fire("Invalid Size", "Video size must be between 1MB and 10MB.", "error");
+  const handleImage2Upload = async () => {
+    if (!image2) {
+      setInputErrors((prev) => ({ ...prev, image2: "Please select an image." }));
       return;
     }
-
-    setVideo(file);
+  
+    try {
+      setIsImage2Uploading(true);
+  
+      // Simulate upload (or call API)
+      await new Promise((res) => setTimeout(res, 2000));
+  
+      setIsImage2Uploaded(true);
+      setInputErrors((prev) => ({ ...prev, image2: "" }));
+  
+      Swal.fire("Success!", "Product Image 2 uploaded.", "success");
+    } catch (error) {
+      console.error("Image 2 upload failed:", error);
+      Swal.fire("Error", "Failed to upload Product Image 2.", "error");
+    } finally {
+      setIsImage2Uploading(false);
+    }
   };
+
+  const handleImage3Upload = async () => {
+    if (!image3) {
+      setInputErrors((prev) => ({ ...prev, image3: "Please select an image." }));
+      return;
+    }
+  
+    try {
+      setIsImage3Uploading(true);
+      await new Promise((res) => setTimeout(res, 2000));
+      setIsImage3Uploaded(true);
+      setInputErrors((prev) => ({ ...prev, image3: "" }));
+      Swal.fire("Success!", "Product Image 3 uploaded.", "success");
+    } catch (error) {
+      console.error("Image 3 upload failed:", error);
+      Swal.fire("Error", "Failed to upload Product Image 3.", "error");
+    } finally {
+      setIsImage3Uploading(false);
+    }
+  };
+  
+
+const handleImage4Upload = async () => {
+  if (!image4) {
+    setInputErrors((prev) => ({ ...prev, image4: "Please select an image." }));
+    return;
+  }
+
+  try {
+    setIsImage4Uploading(true);
+    await new Promise((res) => setTimeout(res, 2000)); // Simulate upload delay
+    setIsImage4Uploaded(true);
+    setInputErrors((prev) => ({ ...prev, image4: "" }));
+    Swal.fire("Success!", "Product Image 4 uploaded.", "success");
+  } catch (error) {
+    console.error("Image 4 upload failed:", error);
+    Swal.fire("Error", "Failed to upload Product Image 4.", "error");
+  } finally {
+    setIsImage4Uploading(false);
+  }
+};
+
+const handleVideoUpload = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const fileSizeMB = file.size / (1024 * 1024);  // Convert size to MB
+  if (fileSizeMB < 1 || fileSizeMB > 10) {
+    Swal.fire("Invalid Size", "Video size must be between 1MB and 10MB.", "error");
+    return;
+  }
+
+  setVideo(file);  // Set the selected video file
+  const previewUrl = URL.createObjectURL(file);  // Generate a preview URL
+  setVideoUrl(previewUrl);  // Set the preview URL for video preview
+  setIsVideoUploaded(false);  // Reset the uploaded status in case of re-upload
+};
+
+const handleUpload = async () => {
+  if (!video) return;
+
+  setIsVideoUploading(true);
+
+  // Simulate upload delay
+  await new Promise((res) => setTimeout(res, 2000));
+
+  // Mark as uploaded
+  setIsVideoUploaded(true);
+  setInputErrors((prev) => ({ ...prev, video: "" }));
+
+  Swal.fire("Success!", "Product Video uploaded.", "success");
+
+  setIsVideoUploading(false);
+};
 
   return (
     <div
@@ -495,7 +605,8 @@ export default function ProductForm() {
                   {/* Media Upload */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Image 1 */}
-            <div>
+       {/* Product Image 1 */}
+<div>
   <label className="block mb-1 font-medium">Product Image 1</label>
 
   {/* Hidden file input */}
@@ -513,19 +624,21 @@ export default function ProductForm() {
   {/* Custom file selection button */}
   <label
     htmlFor="image1-upload"
-    className={`inline-block cursor-pointer px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition ${
-      inputErrors.image1 ? "border border-red-500" : ""
+    className={`flex items-center gap-2 p-3 border border-gray-300 rounded-md bg-white cursor-pointer transition text-sm text-gray-700 ${
+      inputErrors.image1 ? "border-red-500" : ""
     }`}
   >
-    Choose Image
+    <span className="font-semibold">Choose Image</span>
+    <span className="truncate text-gray-500">
+      {image1 ? image1.name : "No file chosen"}
+    </span>
   </label>
 
-  {/* Error message */}
   {inputErrors.image1 && (
     <p className="text-red-600 text-sm mt-1">{inputErrors.image1}</p>
   )}
 
-  {/* Image preview and Upload button */}
+  {/* Image preview */}
   {image1Url && (
     <div className="mt-3 flex items-center gap-4">
       {/* Image preview */}
@@ -551,7 +664,6 @@ export default function ProductForm() {
         ) : (
           <>
             <Upload className="text-white text-lg" />
-            
           </>
         )}
       </button>
@@ -559,85 +671,276 @@ export default function ProductForm() {
   )}
 </div>
 
- {/* Image 2 */}
-            <div>
-              <label className="block mb-1 font-medium ">Product Image 2 
-              <span className="text-sm text-gray-500">(Optional)</span>
-              </label>
-              <input
-                type="file"
-                accept="image/jpeg,image/jpg,image/png,image/svg"
-                onChange={(e) => handleImageUpload(e, setImage2, setImage2Url)}
-                className="w-full p-3 border border-gray-300 rounded-md"
-              />
-              {image2Url && (
-                <img
-                  src={image2Url}
-                  alt="Image 2"
-                  className="mt-2 rounded-md w-24 h-24 object-cover"
-                />
-              )}
-            </div>
+{/* Product Image 2 */}
+<div>
+  <label className="block mb-1 font-medium">Product Image 2
+     <span className="text-sm text-gray-500">(Optional)</span></label>
 
-            {/* Image 3 */}
-            <div>
-              <label className="block mb-1 font-medium ">Product Image 3 
-              <span className="text-sm text-gray-500">(Optional)</span>
-              </label>
-              <input
-                type="file"
-                accept="image/jpeg,image/jpg,image/png,image/svg"
-                onChange={(e) => handleImageUpload(e, setImage3, setImage3Url)}
-                className="w-full p-3 border border-gray-300 rounded-md"
-              
-              />
-              {image3Url && (
-                <img
-                  src={image3Url}
-                  alt="Image 3"
-                  className="mt-2 rounded-md w-24 h-24 object-cover"
-                />
-              )}
-            </div>
+  {/* Hidden file input */}
+  <input
+    type="file"
+    accept="image/jpeg,image/jpg,image/png,image/svg+xml"
+    onChange={(e) => {
+      handleImageUpload(e, setImage2, setImage2Url);
+      setInputErrors((prev) => ({ ...prev, image2: "" }));
+    }}
+    className="hidden"
+    id="image2-upload"
+  />
 
-            {/* Image 4 */}
-              <div>
-                  <label className="block mb-1 font-medium">
-                    Product Image 4 <span className="text-sm text-gray-500">(Optional)</span>
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/svg"
-                    onChange={(e) => handleImageUpload(e, setImage4, setImage4Url)}
-                    className="w-full p-3 border border-gray-300 rounded-md"
-                  />
-                  {image4Url && (
-                    <img
-                      src={image4Url}
-                      alt="Image 4"
-                      className="mt-2 rounded-md w-24 h-24 object-cover"
-                    />
-                  )}
-                </div>
+  {/* Custom file selection button */}
+  <label
+    htmlFor="image2-upload"
+    className={`flex items-center gap-2 p-3 border border-gray-300 rounded-md bg-white cursor-pointer transition text-sm text-gray-700 ${
+      inputErrors.image2 ? "border-red-500" : ""
+    }`}
+  >
+    <span className="font-semibold">Choose Image</span>
+    <span className="truncate text-gray-500">
+      {image2 ? image2.name : "No file chosen"}
+    </span>
+  </label>
+
+  {inputErrors.image2 && (
+    <p className="text-red-600 text-sm mt-1">{inputErrors.image2}</p>
+  )}
+
+  {/* Image preview */}
+  {image2Url && (
+    <div className="mt-3 flex items-center gap-4">
+      {/* Image preview */}
+      <img
+        src={image2Url}
+        alt="Preview"
+        className="rounded-md w-24 h-24 object-cover border"
+      />
+
+      {/* Upload button */}
+      <button
+        type="button"
+        onClick={handleImage2Upload}
+        disabled={isImage2Uploading}
+        className={`px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 ${
+          isImage2Uploading
+            ? "bg-gray-400 text-white cursor-not-allowed"
+            : "bg-green-600 hover:bg-green-700 text-white"
+        }`}
+      >
+        {isImage2Uploading ? (
+          <Loader className="animate-spin text-white text-lg" />
+        ) : (
+          <>
+            <Upload className="text-white text-lg" />
+          </>
+        )}
+      </button>
+    </div>
+  )}
+</div>{/* Product Image 3 */}
+<div>
+  <label className="block mb-1 font-medium">Product Image 3
+  <span className="text-sm text-gray-500">(Optional)</span>
+  </label>
+
+  {/* Hidden file input */}
+  <input
+    type="file"
+    accept="image/jpeg,image/jpg,image/png,image/svg+xml"
+    onChange={(e) => {
+      handleImageUpload(e, setImage3, setImage3Url);
+      setInputErrors((prev) => ({ ...prev, image3: "" }));
+    }}
+    className="hidden"
+    id="image3-upload"
+  />
+
+  {/* Custom file selection button */}
+  <label
+    htmlFor="image3-upload"
+    className={`flex items-center gap-2 p-3 border border-gray-300 rounded-md bg-white cursor-pointer transition text-sm text-gray-700 ${
+      inputErrors.image3 ? "border-red-500" : ""
+    }`}
+  >
+    <span className="font-semibold">Choose Image</span>
+    <span className="truncate text-gray-500">
+      {image3 ? image3.name : "No file chosen"}
+    </span>
+  </label>
+
+  {inputErrors.image3 && (
+    <p className="text-red-600 text-sm mt-1">{inputErrors.image3}</p>
+  )}
+
+  {/* Image preview */}
+  {image3Url && (
+    <div className="mt-3 flex items-center gap-4">
+      {/* Image preview */}
+      <img
+        src={image3Url}
+        alt="Preview"
+        className="rounded-md w-24 h-24 object-cover border"
+      />
+
+      {/* Upload button */}
+      <button
+        type="button"
+        onClick={handleImage3Upload}
+        disabled={isImage3Uploading}
+        className={`px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 ${
+          isImage3Uploading
+            ? "bg-gray-400 text-white cursor-not-allowed"
+            : "bg-green-600 hover:bg-green-700 text-white"
+        }`}
+      >
+        {isImage3Uploading ? (
+          <Loader className="animate-spin text-white text-lg" />
+        ) : (
+          <>
+            <Upload className="text-white text-lg" />
+          </>
+        )}
+      </button>
+    </div>
+  )}
+</div>
 
 
-            {/* Video Upload */}
-            <div className="md:col-span-2">
-              <label className="block mb-1 font-medium">Product Video
-                 <span className="text-sm text-gray-500">(Optional)</span></label>
-              <input
-                type="file"
-                accept="video/*"
-                onChange={handleVideoUpload}
-                className="w-full p-3 border border-gray-300 rounded-md"
-              />
-              {videoUrl && (
-                <video controls className="mt-2 w-full max-w-md h-auto rounded-md">
-                  <source src={videoUrl} type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-              )}
-            </div>
+          {/* Product Image 4 */}
+<div>
+  <label className="block mb-1 font-medium">Product Image 4
+  <span className="text-sm text-gray-500">(Optional)</span>
+  </label>
+
+  {/* Hidden file input */}
+  <input
+    type="file"
+    accept="image/jpeg,image/jpg,image/png,image/svg+xml"
+    onChange={(e) => {
+      handleImageUpload(e, setImage4, setImage4Url);
+      setInputErrors((prev) => ({ ...prev, image4: "" }));
+    }}
+    className="hidden"
+    id="image4-upload"
+  />
+
+  {/* Custom file selection button */}
+  <label
+    htmlFor="image4-upload"
+    className={`flex items-center gap-2 p-3 border border-gray-300 rounded-md bg-white cursor-pointer transition text-sm text-gray-700 ${
+      inputErrors.image4 ? "border-red-500" : ""
+    }`}
+  >
+    <span className="font-semibold">Choose Image</span>
+    <span className="truncate text-gray-500">
+      {image4 ? image4.name : "No file chosen"}
+    </span>
+  </label>
+
+  {inputErrors.image4 && (
+    <p className="text-red-600 text-sm mt-1">{inputErrors.image4}</p>
+  )}
+
+  {/* Image preview */}
+  {image4Url && (
+    <div className="mt-3 flex items-center gap-4">
+      {/* Image preview */}
+      <img
+        src={image4Url}
+        alt="Preview"
+        className="rounded-md w-24 h-24 object-cover border"
+      />
+
+      {/* Upload button */}
+      <button
+        type="button"
+        onClick={handleImage4Upload}
+        disabled={isImage4Uploading}
+        className={`px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 ${
+          isImage4Uploading
+            ? "bg-gray-400 text-white cursor-not-allowed"
+            : "bg-green-600 hover:bg-green-700 text-white"
+        }`}
+      >
+        {isImage4Uploading ? (
+          <Loader className="animate-spin text-white text-lg" />
+        ) : (
+          <>
+            <Upload className="text-white text-lg" />
+          </>
+        )}
+      </button>
+    </div>
+  )}
+</div>
+
+
+           {/* Product Video Upload */}
+           <div className="md:col-span-2">
+  <label className="block mb-1 font-medium">
+    Product Video <span className="text-sm text-gray-500">(Optional)</span>
+  </label>
+
+  {/* Hidden file input */}
+  <input
+    type="file"
+    accept="video/*"
+    onChange={handleVideoUpload}
+    className="hidden"
+    id="video-upload"
+  />
+
+  {/* Custom file selection button */}
+  <label
+    htmlFor="video-upload"
+    className={`flex items-center gap-2 p-3 border border-gray-300 rounded-md bg-white cursor-pointer transition text-sm text-gray-700 ${
+      inputErrors.video ? "border-red-500" : ""
+    }`}
+  >
+    <span className="font-semibold">Choose Video</span>
+    <span className="truncate text-gray-500">
+      {video ? video.name : "No file chosen"}
+    </span>
+  </label>
+
+  {inputErrors.video && (
+    <p className="text-red-600 text-sm mt-1">{inputErrors.video}</p>
+  )}
+
+  {/* Video preview */}
+  {videoUrl && (
+    <div className="mt-3 flex items-center gap-4">
+      <video
+        controls
+        className="rounded-md w-32 h-24 object-cover border"
+      >
+        <source src={videoUrl} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+
+      {/* Upload button */}
+      <button
+        type="button"
+        onClick={handleUpload}
+        disabled={isVideoUploading}
+        className={`px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 ${
+          isVideoUploading
+            ? "bg-gray-400 text-white cursor-not-allowed"
+            : "bg-green-600 hover:bg-green-700 text-white"
+        }`}
+      >
+        {isVideoUploading ? (
+          <Loader className="animate-spin text-white text-lg" />
+        ) : (
+          <>
+            <Upload className="text-white text-lg" />
+          
+          </>
+        )}
+      </button>
+    </div>
+  )}
+</div>
+
           </div>
 
 

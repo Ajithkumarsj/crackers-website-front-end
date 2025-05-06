@@ -2,7 +2,7 @@ import React from 'react';
 import LoginForm from '../components/admin-login-form';
 import Header from '../components/header';
 import { useAuth } from '../hooks/use-auth-adminlogin';
-import logo2 from '../../../assets/logo.png';
+
 
 const AdminLoginPage = () => {
     const {
@@ -15,12 +15,15 @@ const AdminLoginPage = () => {
         showPassword,
         toggleShowPassword,
         errors,
+        headerData,
     } = useAuth();
 
     return (
         <div className="min-h-screen bg-gray-100 flex flex-col">
            
-            <Header logoSrc={logo2} companyName="Merit Crackers"/>
+            <Header logoSrc={headerData.logoSrc} 
+                         companyName={headerData.companyName}
+                         />
 
             {/* Main Content */}
             <main className="flex-grow flex items-center justify-center p-4">
@@ -29,7 +32,7 @@ const AdminLoginPage = () => {
                         {/* Image Section */}
                         <div className="md:w-1/2 bg-sidebarBg flex items-center justify-center p-4 md:p-8">
                             <img
-                                src={logo2}
+                                src={headerData.logoSrc}
                                 alt="Admin Dashboard"
                                 className="max-h-full md:max-h-96 object-cover rounded-full shadow-md transition-transform duration-500 ease-in-out transform hover:scale-105"
                                 style={{ maxHeight: '100%' }}

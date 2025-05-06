@@ -22,7 +22,7 @@ const MainLayout = ({ children }) => {
                     <Header toggleSidebar={toggleSidebar} />
                     
                     {/* Page Content */}
-                    <main className="flex-1 overflow-y-auto  bg-white">
+                    <main className="flex-1 overflow-y-auto bg-white">
                         {children}
                     </main>
                 </div>

@@ -1,10 +1,9 @@
 import React from 'react';
 import { Menu, User, LogOut } from 'lucide-react';
 import { useSidebar } from '../hooks/sidebar-hook';
-import logo from '../../assets/logo.png';
 
 const Header = ({ toggleSidebar }) => {
-  const { user, handleLogout, dropdownOpen, dropdownRef, toggleDropdown } = useSidebar();
+  const { user, logo, title, handleLogout, dropdownOpen, dropdownRef, toggleDropdown } = useSidebar();
 
   return (
     <header className="bg-headerBg shadow-sm z-10">
@@ -19,8 +18,8 @@ const Header = ({ toggleSidebar }) => {
             <Menu size={24} />
           </button>
           <div className="flex items-center ml-4">
-            <img src={logo} alt="Merit Crackers" className="h-8 w-auto mr-2" />
-            <span className="text-lg font-semibold text-headerTextPrimary">Merit Crackers</span>
+            {logo && <img src={logo}  className="h-8 w-auto rounded-full mr-2" />}
+            <span className="text-lg font-semibold text-headerTextPrimary">{title}</span>
           </div>
         </div>
 

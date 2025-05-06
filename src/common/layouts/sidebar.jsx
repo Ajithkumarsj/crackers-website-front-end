@@ -7,6 +7,7 @@ import {
   Users,
   BarChart3,
   Tag,
+  Settings,
   ChevronDown,
   ChevronRight,
   X
@@ -64,7 +65,13 @@ const SideBar = ({ isOpen, toggleSidebar }) => {
       icon: <BarChart3 size={20} className='text-sidebarIcon' />,
       path: '/reports',
       submenu: false
-    }
+    },
+    {
+      title: 'App Settings',
+      icon: <Settings size={20} className='text-sidebarIcon' />,
+      path: '/appsettings',
+      submenu: false
+    },
   ];
 
   // Shared classes for active and hover states

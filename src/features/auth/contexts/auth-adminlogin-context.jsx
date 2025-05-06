@@ -2,9 +2,38 @@ import React, { createContext, useState, useEffect } from 'react';
 import { loginAdmin, checkAuthStatus, initializeAuth, logoutAdmin } from '../services/auth-service-adminlogin';
 import Swal from 'sweetalert2';
 
+ import { fetchCompanies } from '../../../features/app-settings/services/app-settings-service';
+
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+    // Header data state
+    const [headerData, setHeaderData] = useState({
+        companyName: '',
+        logoSrc: null
+    });
+    
+    const getAllHeaders = async () => {
+        try {
+          const data = await fetchCompanies();
+      
+          // Assuming the latest/first company setting is what we want
+          const header = Array.isArray(data) ? data[0] : data;
+      
+          if (header && typeof header === "object") {
+            setHeaderData({
+              companyName: header.title || '',
+              logoSrc: header.logo || null
+            });
+          }
+        } catch (err) {
+          console.error("Failed to fetch header data:", err);
+        }
+      };
+      
+     useEffect(() => {
+         getAllHeaders();
+       }, []);
     // Form state
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -184,7 +213,8 @@ export const AuthProvider = ({ children }) => {
         // Methods
         handleLogin,
         handleLogout,
-        validateForm
+        validateForm,
+        headerData
     };
 
     return (

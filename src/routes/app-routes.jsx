@@ -13,6 +13,7 @@ import CategoryPageContent from '../features/product-category/pages/category-pag
 import ReportContent from '../features/reports/pages/report-content';
 import { useAuth } from '../features/auth/hooks/use-auth-adminlogin';
 import { useAuthUser } from '../features/auth/hooks/user-hook';
+import AppSettingsPageContent from '../features/app-settings/pages/app-settings-content-page'
 
 const AppRoutes = () => {
     const { isAuthenticated: isAdminAuthenticated } = useAuth();
@@ -106,6 +107,15 @@ const AppRoutes = () => {
                     }
                 />
             </Route>
+
+            <Route
+                    path="/appsettings"
+                    element={
+                        <MainLayout>
+                            <AppSettingsPageContent />
+                        </MainLayout>
+                    }
+                />
         </Routes>
     );
 };
