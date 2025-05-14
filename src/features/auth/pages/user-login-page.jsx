@@ -1,5 +1,5 @@
 import React from 'react';
-import Header from '../components/header';
+import Layout from '../../../common/layouts/layouts';
 import RegisterForm from '../components/register-form';
 import UserLogin from '../components/user-login';
 import { useAuthUser } from '../hooks/user-hook';
@@ -25,12 +25,10 @@ const UserLoginPage = () => {
     const { headerData } = useAuth();
 
     return (
+        <Layout>
         <div className="min-h-screen flex flex-col bg-gray-50">
             {/* Header */}
-            <Header
-                         logoSrc={headerData.logoSrc} 
-                         companyName={headerData.companyName}
-                         />
+      
 
             {/* Main Content */}
             <main className="flex-grow flex items-center justify-center p-4">
@@ -122,6 +120,7 @@ const UserLoginPage = () => {
                 </div>
             </main>
         </div>
+        </Layout>
     );
 };
 

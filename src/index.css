@@ -1,3 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+    @keyframes marquee {
+      0% {
+        transform: translateX(300%);
+      }
+      100% {
+        transform: translateX(-300%);
+      }
+    }
+  
+    .animate-marquee {
+      animation: marquee 15s linear infinite;
+    }
+  }
+  
+  
+  

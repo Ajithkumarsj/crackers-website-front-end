@@ -4,74 +4,78 @@ import {
   LayoutDashboard,
   Package,
   ShoppingCart,
+  Settings,
   Users,
   BarChart3,
   Tag,
-  Settings,
   ChevronDown,
   ChevronRight,
-  X
+  X,
 } from 'lucide-react';
 import { useSidebar } from '../hooks/sidebar-hook';
 
 const SideBar = ({ isOpen, toggleSidebar }) => {
-  const { expandedMenus, toggleMenu } = useSidebar();
+  const { expandedMenus, toggleMenu, user } = useSidebar();
 
   const menuItems = [
     {
       title: 'Dashboard',
-      icon: <LayoutDashboard size={20} className='text-sidebarIcon' />,
+      icon: <LayoutDashboard size={20} className="text-sidebarIcon" />,
       path: '/dashboard',
-      submenu: false
+      submenu: false,
     },
     {
       title: 'Products',
-      icon: <Package size={20} className='text-sidebarIcon' />,
+      icon: <Package size={20} className="text-sidebarIcon" />,
       submenu: true,
       submenuItems: [
         {
           title: 'Categories',
           path: '/categories',
-          icon: <Tag size={20} className='text-sidebarIcon' />,
+          icon: <Tag size={20} className="text-sidebarIcon" />,
         },
         {
           title: 'All Products',
           path: '/products',
-          icon: <Package size={20} className='text-sidebarIcon' />,
-        }
-      ]
+          icon: <Package size={20} className="text-sidebarIcon" />,
+        },
+      ],
     },
     {
       title: 'Orders',
-      icon: <ShoppingCart size={20} className='text-sidebarIcon' />,
+      icon: <ShoppingCart size={20} className="text-sidebarIcon" />,
       submenu: true,
       submenuItems: [
         {
           title: 'All Orders',
           path: '/orders',
-          icon: <ShoppingCart size={20} className='text-sidebarIcon' />,
-        }
-      ]
+          icon: <ShoppingCart size={20} className="text-sidebarIcon" />,
+        },
+      ],
     },
-    
     {
       title: 'Users',
-      icon: <Users size={20} className='text-sidebarIcon' />,
+      icon: <Users size={20} className="text-sidebarIcon" />,
       path: '/users',
-      submenu: false
+      submenu: false,
     },
     {
       title: 'Reports',
-      icon: <BarChart3 size={20} className='text-sidebarIcon' />,
+      icon: <BarChart3 size={20} className="text-sidebarIcon" />,
       path: '/reports',
-      submenu: false
+      submenu: false,
     },
-    {
-      title: 'App Settings',
-      icon: <Settings size={20} className='text-sidebarIcon' />,
-      path: '/appsettings',
-      submenu: false
-    },
+    // Conditionally render the App-Setting menu item
+    ...(user?.role !== 'admin'
+      ? [
+          {
+            title: 'App-Setting',
+            icon: <Settings size={20} className="text-sidebarIcon" />,
+            path: '/appsettings',
+            submenu: false,
+          },
+        ]
+      : []),
   ];
 
   // Shared classes for active and hover states
@@ -97,7 +101,9 @@ const SideBar = ({ isOpen, toggleSidebar }) => {
         {/* Sidebar header */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-sidebarHoverBg">
           <div className="flex items-center">
-            <span className="text-lg font-semibold text-sidebarText">Crackers Admin</span>
+            <span className="text-lg font-semibold text-sidebarText">
+            {user?.role === 'admin' ? 'Crackers Admin' : 'Crackers SuperAdmin'}
+            </span>
           </div>
           <button
             onClick={toggleSidebar}

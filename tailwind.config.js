@@ -13,7 +13,8 @@ export default {
         sidebarText: '#D1D5DB',     // gray-300 for normal text
         sidebarTextHover: '#FBBF24',// amber-300 for hover text
         sidebarTextActive: '#1F2937', // dark text on active bg
-        sidebarIcon: '#FBBF24',     // amber-300 for icons
+        sidebarIcon: '#FBBF24', 
+        title: 'red',    // amber-300 for icons
         headerBg: 'white',         
         headerHoverBg: '#1D4ED8',     // blue-700 - darker blue hover
         headerIcon: '#FFFFFF',        // white icons
@@ -26,6 +27,7 @@ export default {
         dropdownHoverBg: '#E0E7FF',  // blue-100 - light hover background in dropdown
       },
     },
+    
   },
   plugins: [],
 }

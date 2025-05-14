@@ -14,7 +14,9 @@ import ReportContent from '../features/reports/pages/report-content';
 import { useAuth } from '../features/auth/hooks/use-auth-adminlogin';
 import { useAuthUser } from '../features/auth/hooks/user-hook';
 import AppSettingsPageContent from '../features/app-settings/pages/app-settings-content-page'
-
+import MainPage from '../features/user-frontend/pages/user-main-page'
+import ProductComponent from '../features/user-frontend/components/user-product';
+import Layout from "../common/layouts/layouts";
 const AppRoutes = () => {
     const { isAuthenticated: isAdminAuthenticated } = useAuth();
     const { isAuthenticated: isUserAuthenticated } = useAuthUser();
@@ -50,15 +52,25 @@ const AppRoutes = () => {
     return (
         <Routes>
             {/* User Route */}
-            <Route
-                path="/"
-                element={isUserAuthenticated ? <Navigate to="/user/dashboard" replace /> : <UserLoginPage />}
-            />
+            
+              <Route path="/" element={<MainPage />} />
+           
+              <Route path="/login"
+                    element={isUserAuthenticated ?  <Navigate to="/" replace />  : <UserLoginPage />}
+                    />
+
+                <Route path="/product" element={
+                     <Layout><ProductComponent /></Layout>} />
+                     
+              <Route path="/product/:id" element={<ProductComponent />} />
+            
+
             {/* Protected User Routes */}
             <Route element={<ProtectedUserRoute />}>
-                <Route path="/user/dashboard" element={<UserDashboard />} />
-                {/* Add other user routes here */}
+                <Route path="/" 
+                element={<UserDashboard />} />
             </Route>
+            
             {/* Admin Login Route */}
             <Route
                 path="/admin/login"
@@ -74,6 +86,7 @@ const AppRoutes = () => {
                         </MainLayout>
                     }
                 />
+                
                 <Route
                     path="/users"
                     element={
