@@ -1,21 +1,32 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { FaShoppingCart } from 'react-icons/fa';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useState, useContext, useRef } from 'react';
+import {
+  FaShoppingCart,
+  FaUserCircle,
+  FaSignOutAlt,
+  FaUserEdit,
+  FaKey, 
+} from 'react-icons/fa';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Marquee from '../../features/user-frontend/components/marquee';
 import { fetchCompanies } from '../../features/app-settings/services/app-settings-service';
 import { fetchCategories } from '../../features/product-category/services/category-service';
 import { UserAuthContext } from '../../features/auth/contexts/user-context';
+import { useCart } from '../../features/user-frontend/contexts/card-context';
+import Swal from 'sweetalert2';
 
 const Header = () => {
   const [company, setCompany] = useState({ title: '', logo: '' });
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
   const { user, handleLogout } = useContext(UserAuthContext);
   const navigate = useNavigate();
   const location = useLocation();
+  const { getCartCount } = useCart();
 
-  // Fetch company info
   useEffect(() => {
     const getCompanyData = async () => {
       try {
@@ -30,7 +41,6 @@ const Header = () => {
     getCompanyData();
   }, []);
 
-  // Fetch categories
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -43,18 +53,30 @@ const Header = () => {
     loadCategories();
   }, []);
 
-  // Sync selectedCategory with URL
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const categoryFromUrl = params.get("category");
-    setSelectedCategory(categoryFromUrl || "");
+    const categoryFromUrl = params.get('category');
+    setSelectedCategory(categoryFromUrl || '');
   }, [location.search]);
 
-  // Handle dropdown change
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   const handleCategoryChange = (e) => {
     const selectedName = e.target.value;
     setSelectedCategory(selectedName);
-    navigate(selectedName ? `/product?category=${encodeURIComponent(selectedName)}` : '/product');
+    navigate(
+      selectedName ? `/product?category=${encodeURIComponent(selectedName)}` : '/product'
+    );
   };
 
   return (
@@ -74,10 +96,93 @@ const Header = () => {
           <button className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm md:text-base">
             Download Price List
           </button>
-          <button className="flex items-center bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md text-sm md:text-base">
-            <FaShoppingCart className="mr-2" />
-            0
+
+          {/* Cart Button */}
+          <button
+            onClick={() => {
+              if (!user) {
+                Swal.fire({
+                  icon: 'warning',
+                  title: 'Login Required',
+                  text: 'Please log in to view your cart.',
+                  confirmButtonText: 'Go to Login',
+                  confirmButtonColor: '#3085d6',
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    navigate('/login');
+                  }
+                });
+              } else {
+                navigate('/cart');
+              }
+            }}
+            className="relative bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md"
+          >
+            <FaShoppingCart />
+            <span className="absolute -top-1 -right-2 text-xs bg-red-500 rounded-full w-5 h-5 flex items-center justify-center">
+              {getCartCount()}
+            </span>
           </button>
+
+          {/* User Dropdown */}
+          {user && (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center space-x-2 p-2 rounded-full text-headerTextPrimary hover:bg-headerbg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+              >
+                <FaUserCircle className="text-2xl" />
+                <span className="hidden md:inline font-semibold">{user.username}</span>
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute right-0 mt-2 w-52 bg-white shadow-lg rounded-md z-50">
+                  <div className="px-4 py-2 border-b border-gray-200">
+                    <p className="font-semibold">{user.username}</p>
+                    <p className="text-sm text-gray-500">{user.email}</p>
+                  </div>
+
+                  {/* Edit Profile */}
+                  <button
+                    onClick={() => {
+                      navigate('/profile');
+                      setDropdownOpen(false);
+                    }}
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    <FaUserEdit className="mr-2" />
+                    Edit Profile
+                  </button>
+
+                  {/* Change Password */}
+                                    <button
+                      onClick={() => {
+                        navigate(`/userchange-password/${user?.id}`);
+                        setDropdownOpen(false);
+                      }}
+                      className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      <FaKey className="mr-2" />
+                      Change Password
+                    </button>
+
+
+                  {/* Sign Out */}
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      navigate('/');
+                      setDropdownOpen(false);
+                    }}
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    <FaSignOutAlt className="mr-2" />
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
@@ -111,25 +216,14 @@ const Header = () => {
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-6">
-            <a href="/" className="hover:text-title font-bold">Home</a>
-            <a href="/product" className="hover:text-title font-bold">Product</a>
-            <a href="#safety-tips" className="hover:text-title font-bold">Safety Tips</a>
-            <a href="#contact" className="hover:text-title font-bold">Contact</a>
-
-            {user ? (
+            <Link to="/" className="hover:text-title font-bold">Home</Link>
+            <Link to="/product" className="hover:text-title font-bold">Product</Link>
+            <Link to="#safety-tips" className="hover:text-title font-bold">Safety Tips</Link>
+            <Link to="#contact" className="hover:text-title font-bold">Contact</Link>
+            {!user && (
               <>
-                <span className="font-bold text-red-700">Hello, {user.username}</span>
-                <button
-                  onClick={handleLogout}
-                  className="text-red-600 hover:text-red-800 font-bold"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <a href="/login" className="hover:text-title font-bold">Login</a>
-                <a href="/login" className="hover:text-title font-bold">Register</a>
+                <Link to="/login" className="hover:text-title font-bold">Login</Link>
+                <Link to="/register" className="hover:text-title font-bold">Register</Link>
               </>
             )}
           </div>
@@ -148,24 +242,28 @@ const Header = () => {
         {isMenuOpen && (
           <div className="md:hidden mt-4 bg-white shadow-md rounded p-4">
             <div className="flex flex-col space-y-4">
-              <a href="/" className="text-black hover:text-title">Home</a>
-              <a href="/product" className="text-black hover:text-title">Product</a>
-              <a href="#safety-tips" className="text-black hover:text-title">Safety Tips</a>
-              <a href="#contact" className="text-black hover:text-title">Contact</a>
+              <Link to="/" className="text-black hover:text-title">Home</Link>
+              <Link to="/product" className="text-black hover:text-title">Product</Link>
+              <Link to="#safety-tips" className="text-black hover:text-title">Safety Tips</Link>
+              <Link to="#contact" className="text-black hover:text-title">Contact</Link>
               {user ? (
                 <>
-                  <span className="text-gray-700 font-semibold">Hello, {user.username}</span>
+                  <Link to="/profile" className="text-black hover:text-title">Edit Profile</Link>
+                  <Link to="/change-password" className="text-black hover:text-title">Change Password</Link>
                   <button
-                    onClick={handleLogout}
-                    className="text-gray-600 hover:text-red-800 font-bold text-left"
+                    onClick={() => {
+                      handleLogout();
+                      navigate('/');
+                    }}
+                    className="text-red-600 hover:text-red-800 font-bold"
                   >
                     Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <a href="/login" className="text-black hover:text-title">Login</a>
-                  <a href="/login" className="text-black hover:text-title">Register</a>
+                  <Link to="/login" className="text-black hover:text-title">Login</Link>
+                  <Link to="/register" className="text-black hover:text-title">Register</Link>
                 </>
               )}
             </div>

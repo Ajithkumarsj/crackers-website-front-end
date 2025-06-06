@@ -8,6 +8,7 @@ import {
   fetchProducts,
   fetchProductById,
 } from "../../../features/product/services/product-service";
+import { useCart } from '../../user-frontend/contexts/card-context';
 
 function ProductComponent() {
   const [products, setProducts] = useState([]);
@@ -19,10 +20,11 @@ function ProductComponent() {
   const navigate = useNavigate();
   const { id } = useParams();
   const location = useLocation();
+  const { addToCart } = useCart();
 
   const isDetailPage = location.pathname.includes("/product/");
 
-  // ✅ Fetch and filter products list by category name from URL
+  
   useEffect(() => {
     if (!isDetailPage) {
       const queryParams = new URLSearchParams(location.search);
@@ -80,30 +82,32 @@ function ProductComponent() {
     }
   }, [id]);
 
-  const handleAddToCart = (product) => {
-    if (!user) {
-      Swal.fire({
-        icon: "warning",
-        title: "Login Required",
-        text: "Please log in to add products to your cart.",
-        confirmButtonColor: "#3085d6",
-        confirmButtonText: "Go to Login",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          navigate("/login");
-        }
-      });
-      return;
-    }
-
+ const handleAddToCart = (product) => {
+  if (!user) {
     Swal.fire({
-      icon: "success",
-      title: "Added!",
-      text: `${product.productName} added to cart!`,
-      timer: 1500,
-      showConfirmButton: false,
+      icon: "warning",
+      title: "Login Required",
+      text: "Please log in to add products to your cart.",
+      confirmButtonColor: "#3085d6",
+      confirmButtonText: "Go to Login",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        navigate("/login");
+      }
     });
-  };
+    return;
+  }
+
+  addToCart(product);
+
+  Swal.fire({
+    icon: "success",
+    title: "Added!",
+    html: `<strong>${product.productName}</strong> added to cart!`,
+    timer: 1500,
+    showConfirmButton: false,
+  });
+};
 
   // === 🧾 Product Detail View ===
   if (isDetailPage) {

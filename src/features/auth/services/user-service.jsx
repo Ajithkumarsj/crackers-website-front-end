@@ -1,97 +1,125 @@
 import api from '../../../core/interceptors/axiosInterceptor';
 
+const handleApiError = (error) => {
+  if (error.response && error.response.data) {
+    return new Error(
+      error.response.data.message ||
+      error.response.data.msg ||
+      'An error occurred. Please try again.'
+    );
+  }
+  return new Error('Network error. Please check your connection and try again.');
+};
 
- // Login user with email and password
+const setUserToken = (token) => {
+  localStorage.setItem('userToken', token);
+};
 
+const removeUserToken = () => {
+  localStorage.removeItem('userToken');
+};
+
+// ✅ Login a user
 export const loginUser = async (email, password) => {
   try {
     const response = await api.post('/api/v1/auth/user/login', { email, password });
-    
-    // Check if the response indicates success
-    if (response.data && response.data.success) {
-      
-      if (response.data.token) {
-        localStorage.setItem('userToken', response.data.token);
-      }
-      return response.data;
-    } else {
-      throw new Error('Login failed. Please try again.');
+    const { success, token, user } = response.data;
+
+    if (success && token) {
+      setUserToken(token);
+      return { success, token, user };
     }
+
+    throw new Error('Login failed. Please try again.');
   } catch (error) {
-  
-    if (error.response && error.response.data) {
-      throw new Error(error.response.data.message || 'Login failed. Please try again.');
-    } else {
-      throw new Error('Network error. Please check your connection and try again.');
-    }
+    throw handleApiError(error);
   }
 };
 
-
- // Register a new user
-
+// ✅ Register a new user
 export const registerUser = async (userData) => {
   try {
     const response = await api.post('/api/v1/auth/user/register', userData);
-    
-    // Check if the response indicates success
-    if (response.data && response.data.success) {
-      // Store token in localStorage if needed
-      if (response.data.token) {
-        localStorage.setItem('userToken', response.data.token);
-      }
-      return response.data;
+    const { success, token, user } = response.data;
+
+    if (success && token) {
+      setUserToken(token);
+      return { success, token, user };
     }
+
+    throw new Error('Registration failed. Please try again.');
   } catch (error) {
-    // Handle error response from server
-    if (error.response && error.response.data) {
-      throw new Error(error.response.data.message || 'Registration failed. Please try again.');
-    } else {
-      throw new Error('Network error. Please check your connection and try again.');
-    }
+    throw handleApiError(error);
   }
 };
 
-
-//  Check authentication status for current user
-
+// ✅ Check authentication status
 export const checkAuthStatus = async () => {
   try {
     const token = localStorage.getItem('userToken');
     if (!token) {
       throw new Error('No token found');
     }
-    
-    const response = await api.get('/api/v1/auth/user/me');
-    
-    // Check if the response indicates success
-    if (response.data && response.data.success) {
-      return response.data;
-    }else {
-      throw new Error('Failed to verify authentication');
-    }
-  } catch (error) {
-    
-    localStorage.removeItem('userToken');
-    
 
-    if (error.response) {
-      if (error.response.status === 401) {
-        throw new Error('Invalid or expired token');
-      } else if (error.response.data && error.response.data.message) {
-        throw new Error(error.response.data.message);
-      }
+    const response = await api.get('/api/v1/auth/user/me');
+    const { success, user } = response.data;
+
+    if (success) {
+      return { success, user };
     }
-    
-   
-    if (error.message) {
-      throw error;
-    }
-    
- 
-    throw new Error('Authentication failed. Please log in again.');
+
+    throw new Error('Failed to verify authentication');
+  } catch (error) {
+    removeUserToken();
+    throw handleApiError(error);
   }
 };
 
+// ✅ Send password reset link
+export const sendPasswordResetLink = async (email) => {
+  try {
+    const response = await api.post('/api/v1/auth/user/forgot-password', { email });
 
+    if (response.data?.success) {
+      return response.data;
+    }
 
+    throw new Error('Failed to send password reset link.');
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+// ✅ Reset password with token
+export const resetPassword = async (token, newPassword) => {
+  try {
+    const response = await api.post(`/api/v1/auth/user/reset-password/${token}`, {
+      password: newPassword,
+    });
+
+    if (response.data?.success) {
+      return response.data;
+    }
+
+    throw new Error('Failed to reset password.');
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+// ✅ Change user password (authenticated)
+export const updatePassword = async (userId, data) => {
+  try {
+    const response = await api.post(`/api/v1/auth/change-password/${userId}`, data);
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || response.data.msg || 'Failed to change password');
+    }
+
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.message || error.message || 'Could not update password'
+    );
+  }
+};

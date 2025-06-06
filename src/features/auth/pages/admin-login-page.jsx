@@ -17,12 +17,12 @@ const AdminLoginPage = () => {
         toggleShowPassword,
         errors,
         headerData,
-        isAuthenticated, // Added isAuthenticated
-        user, // Added user
+        isAuthenticated, 
+        user, 
     } = useAuth();
     const navigate = useNavigate();
 
-    console.log('AdminLoginPage headerData:', headerData);
+    
 
     useEffect(() => {
         if (isAuthenticated) {

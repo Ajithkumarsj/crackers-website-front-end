@@ -138,3 +138,29 @@ export const logoutAdmin = () => {
   localStorage.removeItem('adminUser');
   delete api.defaults.headers.common['Authorization'];
 };
+export const changeAdminPassword = async (adminId, payload) => {
+  try {
+    const token = localStorage.getItem('adminToken');
+    if (!token || !isValidToken(token)) {
+      throw new Error('Admin is not authenticated');
+    }
+
+    if (!adminId || typeof payload !== 'object') {
+      throw new Error('Missing required data for password change');
+    }
+
+    const response = await api.post(`/api/v1/auth/admin/change-password/${adminId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Password change error:', error);
+    if (error.response && error.response.data) {
+      throw new Error(error.response.data.error || error.response.data.message || 'Password change failed');
+    }
+    throw new Error('Unexpected error during password change');
+  }
+};

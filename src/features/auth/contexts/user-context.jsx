@@ -1,25 +1,26 @@
 import React, { createContext, useState, useEffect } from 'react';
-import { loginUser, registerUser, checkAuthStatus } from '../services/user-service';
+import {
+  loginUser,
+  registerUser,
+  checkAuthStatus,
+  sendPasswordResetLink,
+  updatePassword,
+} from '../services/user-service';
 import Swal from 'sweetalert2';
 
 export const UserAuthContext = createContext();
 
 export const UserAuthProvider = ({ children }) => {
-  // User state
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
   const [errors, setErrors] = useState({});
 
-  // Form state for login
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
-  // State to control view (login/register)
   const [isLoginView, setIsLoginView] = useState(true);
 
-  // Form state for registration
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -29,117 +30,50 @@ export const UserAuthProvider = ({ children }) => {
     pincode: '',
   });
 
-  // Check if user is already logged in on component mount
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
+  const [forgotPasswordMessage, setForgotPasswordMessage] = useState('');
+
+  // Change Password States
+  const [changePasswordData, setChangePasswordData] = useState({
+    old_password: '',
+    new_password: '',
+    confirm_password: '',
+  });
+
+  const [passwordVisibility, setPasswordVisibility] = useState({
+    old_password: false,
+    new_password: false,
+    confirm_password: false,
+  });
+
+  const [loadingChangePassword, setLoadingChangePassword] = useState(false);
+
   useEffect(() => {
     const verifyAuth = async () => {
-      setIsAuthChecking(true);
       try {
         const token = localStorage.getItem('userToken');
         if (token) {
           const data = await checkAuthStatus();
-          if (data && data.user) {
+          if (data?.user) {
             setUser(data.user);
+            localStorage.setItem('currentUser', JSON.stringify(data.user));
           } else {
-            handleLogout(); // Clear invalid token
+            handleLogout();
           }
         }
       } catch (error) {
         console.error('Auth verification failed:', error.message);
-        handleLogout(); // Clear invalid token
+        handleLogout();
       } finally {
         setIsAuthChecking(false);
       }
     };
+
     verifyAuth();
   }, []);
 
-  // Validate login form
-  const validateLoginForm = () => {
-    let formErrors = {};
-    let isValid = true;
-
-    if (!email.trim()) {
-      formErrors.email = 'Email is required';
-      isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      formErrors.email = 'Email is invalid';
-      isValid = false;
-    }
-
-    if (!password) {
-      formErrors.password = 'Password is required';
-      isValid = false;
-    } else if (password.length < 6) {
-      formErrors.password = 'Password must be at least 6 characters';
-      isValid = false;
-    }
-
-    setErrors(formErrors);
-    return isValid;
-  };
-
-  // Validate registration form
-  const validateRegisterForm = () => {
-    let formErrors = {};
-    let isValid = true;
-
-    if (!formData.username.trim()) {
-      formErrors.username = 'Username is required';
-      isValid = false;
-    }
-
-    if (!formData.email.trim()) {
-      formErrors.email = 'Email is required';
-      isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      formErrors.email = 'Email is invalid';
-      isValid = false;
-    }
-
-    if (!formData.password) {
-      formErrors.password = 'Password is required';
-      isValid = false;
-    } else if (formData.password.length < 6) {
-      formErrors.password = 'Password must be at least 6 characters';
-      isValid = false;
-    }
-
-    if (!formData.contact.trim()) {
-      formErrors.contact = 'Contact number is required';
-      isValid = false;
-    } else if (!/^\d{10}$/.test(formData.contact.replace(/\D/g, ''))) {
-      formErrors.contact = 'Contact number must be 10 digits';
-      isValid = false;
-    }
-
-    if (!formData.address.trim()) {
-      formErrors.address = 'Address is required';
-      isValid = false;
-    }
-
-    if (!formData.pincode.trim()) {
-      formErrors.pincode = 'Pincode is required';
-      isValid = false;
-    } else if (!/^\d{6}$/.test(formData.pincode)) {
-      formErrors.pincode = 'Pincode must be 6 digits';
-      isValid = false;
-    }
-
-    setErrors(formErrors);
-    return isValid;
-  };
-
-  // Handle registration form changes
-  const handleRegisterFormChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // Reset registration form
-  const resetRegisterForm = () => {
+  const resetForm = () => {
     setFormData({
       username: '',
       email: '',
@@ -151,106 +85,149 @@ export const UserAuthProvider = ({ children }) => {
     setErrors({});
   };
 
-  // Handle registration form submission
+  const handleRegisterFormChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const validateForm = (formData) => {
+    const errors = {};
+    let isValid = true;
+
+    if (!formData.username.trim()) {
+      errors.username = 'Username is required';
+      isValid = false;
+    }
+
+    if (!formData.email.trim()) {
+      errors.email = 'Email is required';
+      isValid = false;
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = 'Email is invalid';
+      isValid = false;
+    }
+
+    if (!formData.password || formData.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters';
+      isValid = false;
+    }
+
+    if (!formData.contact.trim()) {
+      errors.contact = 'Contact number is required';
+      isValid = false;
+    } else if (!/^\d{10}$/.test(formData.contact.replace(/\D/g, ''))) {
+      errors.contact = 'Contact number must be 10 digits';
+      isValid = false;
+    }
+
+    if (!formData.address.trim()) {
+      errors.address = 'Address is required';
+      isValid = false;
+    }
+
+    if (!formData.pincode.trim()) {
+      errors.pincode = 'Pincode is required';
+      isValid = false;
+    } else if (!/^\d{6}$/.test(formData.pincode)) {
+      errors.pincode = 'Pincode must be 6 digits';
+      isValid = false;
+    }
+
+    return { errors, isValid };
+  };
+
   const handleRegisterFormSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validateRegisterForm()) {
+    const { errors, isValid } = validateForm(formData);
+    if (!isValid) {
+      setErrors(errors);
       return;
     }
 
     setIsLoading(true);
-    setErrors({});
-
     try {
       const data = await registerUser(formData);
-
-      if (data && data.success) {
-        resetRegisterForm();
-
+      if (data?.success) {
+        resetForm();
         await Swal.fire({
           icon: 'success',
           title: 'Registration Successful',
           text: 'You have been registered successfully!',
-          confirmButtonColor: '#3085d6',
         });
-
-        setIsLoginView(true); // Switch to login view
+        setIsLoginView(true);
       }
     } catch (err) {
-      console.error('Registration error:', err);
       Swal.fire({
         icon: 'error',
         title: 'Registration Failed',
         text: err.message || 'An error occurred during registration',
-        confirmButtonColor: '#d33',
       });
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Handle login form submission
-  const handleUserLoginFormSubmit = async (event) => {
-    event.preventDefault();
+  const validateLoginForm = () => {
+    const errors = {};
+    let isValid = true;
 
-    if (!validateLoginForm()) {
-      return;
+    if (!email.trim()) {
+      errors.email = 'Email is required';
+      isValid = false;
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      errors.email = 'Email is invalid';
+      isValid = false;
     }
 
-    setIsLoading(true);
-    setErrors({});
+    if (!password || password.length < 6) {
+      errors.password = 'Password must be at least 6 characters';
+      isValid = false;
+    }
 
+    setErrors(errors);
+    return isValid;
+  };
+
+  const handleUserLoginFormSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateLoginForm()) return;
+
+    setIsLoading(true);
     try {
       const data = await loginUser(email, password);
-
-      if (data && data.success) {
-        if (data.token) {
-          localStorage.setItem('userToken', data.token);
-        }
+      if (data?.success) {
+        localStorage.setItem('userToken', data.token);
         setUser(data.user);
+        localStorage.setItem('currentUser', JSON.stringify(data.user));
 
         await Swal.fire({
           icon: 'success',
           title: 'Login Successful',
           text: 'You have been logged in successfully!',
-          confirmButtonText: 'Continue',
-          confirmButtonColor: '#3085d6',
-          showConfirmButton: true,
         });
 
-        // Reset form after successful login
         setEmail('');
         setPassword('');
       }
     } catch (err) {
-      console.error('Login error:', err);
       Swal.fire({
         icon: 'error',
         title: 'Login Failed',
         text: err.message || 'Invalid email or password',
-        confirmButtonColor: '#d33',
       });
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Toggle password visibility
-  const toggleShowPassword = () => {
-    setShowPassword((prev) => !prev);
-  };
-
-  // Toggle between login and register views
-  const toggleView = () => {
-    setIsLoginView((prev) => !prev);
-    setErrors({}); // Clear errors when switching views
-  };
-
-  // Handle logout
   const handleLogout = () => {
     localStorage.removeItem('userToken');
-     localStorage.removeItem('lastVisitedPage');
+    localStorage.removeItem('currentUser');
     setUser(null);
 
     Swal.fire({
@@ -262,32 +239,127 @@ export const UserAuthProvider = ({ children }) => {
     });
   };
 
-  // Check if user is authenticated
+  const togglePasswordVisibility = (field) => {
+    setPasswordVisibility((prev) => ({
+      ...prev,
+      [field]: !prev[field],
+    }));
+  };
+
+  const toggleShowPassword = () => setShowPassword((prev) => !prev);
+  const toggleView = () => {
+    setIsLoginView((prev) => !prev);
+    setErrors({});
+  };
+
+  const handleForgotPasswordSubmit = async () => {
+    if (!forgotPasswordEmail || !/\S+@\S+\.\S+/.test(forgotPasswordEmail)) {
+      setForgotPasswordMessage('Please enter a valid email address.');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await sendPasswordResetLink(forgotPasswordEmail);
+      setForgotPasswordMessage('Reset link sent to your email.');
+
+      await Swal.fire({
+        icon: 'success',
+        title: 'Reset Link Sent',
+        text: 'Please check your email.',
+      });
+    } catch (err) {
+      setForgotPasswordMessage(err.message || 'Something went wrong.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleChangePasswordInput = (e) => {
+    const { name, value } = e.target;
+    setChangePasswordData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+const handleChangePasswordSubmit = async () => {
+  const userId = user?.id;
+
+  if (!userId) {
+    return { success: false, message: 'Missing user ID. Please login again.' };
+  }
+
+  const { old_password, new_password, confirm_password } = changePasswordData;
+
+  if (!old_password || !new_password || !confirm_password) {
+    return { success: false, message: 'All fields are required.' };
+  }
+
+  if (new_password !== confirm_password) {
+    return { success: false, message: 'New passwords do not match.' };
+  }
+
+  try {
+    setLoadingChangePassword(true);
+    const res = await updatePassword(userId, changePasswordData); 
+
+    setChangePasswordData({
+      old_password: '',
+      new_password: '',
+      confirm_password: '',
+    });
+
+    return { success: true, message: res.message || 'Password updated successfully' };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.message || 'Something went wrong.',
+    };
+  } finally {
+    setLoadingChangePassword(false);
+  }
+};
+
+
+
+
+
   const isAuthenticated = !!user;
 
   return (
     <UserAuthContext.Provider
       value={{
         user,
+        setUser,
+        isAuthenticated,
         isLoading,
         isAuthChecking,
-        errors,
         email,
         setEmail,
         password,
         setPassword,
         showPassword,
         toggleShowPassword,
+        isLoginView,
+        setIsLoginView,
+        toggleView,
         handleUserLoginFormSubmit,
         formData,
         handleRegisterFormChange,
         handleRegisterFormSubmit,
-        resetRegisterForm,
         handleLogout,
-        isAuthenticated,
-        isLoginView,
-        setIsLoginView,
-        toggleView,
+        isForgotPassword,
+        setIsForgotPassword,
+        forgotPasswordEmail,
+        setForgotPasswordEmail,
+        forgotPasswordMessage,
+        handleForgotPasswordSubmit,
+        changePasswordData,
+        handleChangePasswordInput,
+        handleChangePasswordSubmit,
+        passwordVisibility,
+        togglePasswordVisibility,
+        loadingChangePassword,
       }}
     >
       {children}
